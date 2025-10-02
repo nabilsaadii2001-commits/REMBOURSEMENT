@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remboursement - Étape 1</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* ------------------------------------ */
+        /* STYLES CSS PROFESSIONNEL MIS À JOUR  */
+        /* ------------------------------------ */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background-color: #fff;
+            padding: 30px 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        /* Logos en haut */
+        .header-logos {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 30px;
+            opacity: 0.7;
+        }
+        .header-logos .logo { max-height: 30px; width: auto; }
+        .header-logos .logo-free { max-height: 35px; }
+
+
+        /* Titre principal */
+        .main-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        /* Formulaires */
+        form { text-align: left; margin-bottom: 30px; }
+        .form-row { display: flex; gap: 15px; }
+        .form-group { margin-bottom: 20px; flex: 1; position: relative; }
+        .form-group.full-width { flex: none; width: 100%; }
+
+        label {
+            display: block;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        input[type="text"], input[type="tel"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #c0c0c0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+            height: 45px; 
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, input[type="tel"]:focus, select:focus {
+            border-color: #005691;
+            outline: none;
+        }
+
+        select {
+            appearance: none; 
+            -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23333" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position-x: 95%;
+            background-position-y: center;
+        }
+
+        /* Boutons */
+        .btn-confirm {
+            width: 100%;
+            padding: 15px;
+            background-color: #005691;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .btn-confirm:hover { 
+            background-color: #004473;
+            box-shadow: 0 4px 10px rgba(0, 86, 145, 0.3);
+        }
+        .btn-confirm i { margin-left: 10px; font-size: 1.3em; }
+
+        /* Icone de carte */
+        .card-type-icon {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            font-size: 1.8em;
+            color: #ccc;
+        }
+        .card-type-icon.visa { color: #005691; }
+        .card-type-icon.mastercard { color: #f79a1a; }
+        .card-type-icon.amex { color: #0077e6; }
+
+        /* Validation Code Screen (et Formulaire de Carte) */
+        .validation-screen, #cardForm { display: none; padding: 20px 0; }
+        .validation-screen h2 { color: #005691; margin-bottom: 15px; }
+        .validation-screen p { color: #666; }
+        .code-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5em;
+            text-align: center;
+            margin-top: 15px;
+            letter-spacing: 15px;
+        }
+        .btn-validate { background-color: #005691; margin-top: 25px; }
+        .btn-validate:hover { background-color: #004473; }
+        .spinner { display: none; margin-top: 20px; color: #005691; }
+        .spinner i { font-size: 2em; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Compteur */
+        #timerDisplay {
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #d9534f;
+        }
+        #resendCodeBtn {
+            margin-top: 15px;
+            background: none;
+            border: none;
+            color: #005691;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+            padding: 5px;
+            display: none;
+        }
+        #resendCodeBtn:hover {
+            color: #004473;
+        }
+
+        /* NOUVEAU STYLE PAGE DE GARDE */
+        #splashScreen {
+            display: block; /* Affiché par défaut */
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+        #splashScreen h3 {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        #splashScreen .info-item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        #splashScreen .info-item:last-child {
+             border-bottom: none;
+        }
+        #splashScreen .info-item i {
+            color: #005691;
+            font-size: 1.4em;
+            margin-right: 15px;
+        }
+        #splashScreen .info-item p {
+            margin: 0;
+            color: #555;
+            font-size: 0.95em;
+            font-weight: 500;
+            text-align: left;
+        }
+        .btn-start {
+            margin-top: 30px;
+            background-color: #00a651; /* Vert pour le démarrage (action positive) */
+        }
+        .btn-start:hover {
+            background-color: #008f44;
+        }
+
+
+        /* Bloc de paiement sécurisé (Footer) */
+        .secure-payment-footer {
+            background-color: #fff;
+            color: #005691;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            margin-top: 35px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); 
+        }
+        .secure-title { 
+            font-weight: 700; 
+            font-size: 0.9em; 
+            margin: 0 0 10px 0; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .payment-logos { display: flex; justify-content: center; align-items: center; padding: 5px 0; }
+        .lock-icon { font-size: 1.5em; margin-right: 15px; color: #005691; }
+        .payment-logos .payment-img { 
+            max-height: 25px; 
+            width: auto; 
+            border-left: 1px solid #ccc;
+            padding-left: 15px; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="header-logos">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/52/Free_logo.svg" alt="Free Mobile" class="logo logo-free">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Orange_logo.svg" alt="Orange" class="logo logo-orange">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/9/97/SFR-2022-logo.svg" alt="SFR" class="logo logo-sfr">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Bouygues_Telecom_201x_logo.svg" alt="Bouygues" class="logo logo-bouygues">
+        </div>
+
+        <h2 id="mainTitle" class="main-title">Remboursez votre forfait débité en toute sécurité !</h2>
+
+        <div id="splashScreen">
+            <h3>Bienvenue sur le service de remboursement sécurisé de votre opérateur.</h3>
+
+            <div class="info-item">
+                <i class="fas fa-shield-alt"></i>
+                <p>Processus 100% sécurisé et certifié par votre banque.</p>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-clock"></i>
+                <p>Durée de l'opération : moins de 2 minutes.</p>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-money-check-alt"></i>
+                <p>Remboursement visible sur votre compte en 3 à 5 jours ouvrables.</p>
+            </div>
+            
+            <button type="button" id="startBtn" class="btn-confirm btn-start">
+                Commencer le processus de remboursement
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <form id="cardForm">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="prenom">Prénom *</label>
+                    <input type="text" id="prenom" required>
+                </div>
+                <div class="form-group">
+                    <label for="nom">Nom *</label>
+                    <input type="text" id="nom" required>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="tel">Numéro de téléphone *</label>
+                <input type="tel" id="tel" placeholder="Ex : +33 123456789" required>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="carte">Numéro De Carte Crédit *</label>
+                <input type="text" id="carte" required maxlength="19">
+                <i id="cardIcon" class="card-type-icon fas fa-credit-card"></i>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mois">Mois *</label>
+                    <select id="mois" required>
+                        <option value="01">01</option>
+                        <option value="02">02</option>
+                        <option value="03">03</option>
+                        <option value="04">04</option>
+                        <option value="05">05</option>
+                        <option value="06">06</option>
+                        <option value="07">07</option>
+                        <option value="08">08</option>
+                        <option value="09">09</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="annee">Année *</label>
+                    <select id="annee" required>
+                        <option value="25">25</option>
+                        <option value="26">26</option>
+                        <option value="27">27</option>
+                        <option value="28">28</option>
+                        <option value="29">29</option>
+                        <option value="30">30</option>
+                        <option value="31">31</option>
+                        <option value="32">32</option>
+                        <option value="33">33</option>
+                        <option value="34">34</option>
+                        <option value="35">35</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="crypto">Cryptogramme visuel *</label>
+                <input type="text" id="crypto" placeholder="XXX" required maxlength="3">
+            </div>
+
+            <button type="submit" class="btn-confirm">
+                Confirmer votre remboursement
+                <i class="fas fa-credit-card"></i> 
+            </button>
+        </form>
+
+        <div id="validationScreen" class="validation-screen">
+            <h2 class="main-title">Validation 3D Secure</h2>
+            <p>Veuillez entrer le code de vérification envoyé par votre banque par SMS ou notification.</p>
+            
+            <form id="validationForm">
+                <div class="form-group full-width">
+                    <label for="code">Code de Validation (OTP)</label>
+                    <input type="text" id="code" class="code-input" placeholder="XXXXXX" required maxlength="6">
+                </div>
+
+                <p id="timerDisplay">Temps restant : 02:00</p>
+                
+                <div class="spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner"></i>
+                    <p>Vérification en cours...</p>
+                </div>
+
+                <button type="submit" id="validateBtn" class="btn-confirm btn-validate">
+                    Valider le code
+                </button>
+                
+                <button type="button" id="resendCodeBtn">Renvoyer code</button>
+            </form>
+        </div>
+        <div class="secure-payment-footer">
+            <p class="secure-title">PAIEMENT SÉCURISE</p>
+            <div class="payment-logos">
+                <i class="fas fa-lock lock-icon"></i> 
+                <img src="https://i.ibb.co/5hV6dr2m/PP-Y.png" alt="PP-Y" class="payment-img">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // RÉCUPÉRATION DES ÉLÉMENTS
+        const splashScreen = document.getElementById('splashScreen');
+        const startBtn = document.getElementById('startBtn');
+        const cardForm = document.getElementById('cardForm');
+        const validationScreen = document.getElementById('validationScreen');
+        const validationForm = document.getElementById('validationForm');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const mainTitle = document.getElementById('mainTitle');
+        const container = document.querySelector('.container');
+        const carteInput = document.getElementById('carte');
+        const cardIcon = document.getElementById('cardIcon');
+        
+        // ÉLÉMENTS DE COMPTEUR
+        const timerDisplay = document.getElementById('timerDisplay');
+        const validateBtn = document.getElementById('validateBtn');
+        const resendCodeBtn = document.getElementById('resendCodeBtn');
+        let timerInterval;
+        let timeLeft = 120; // 2 minutes en secondes
+
+        // --- GESTION DU FLUX DES PAGES ---
+
+        // ÉTAPE 0: Gérer le clic du bouton Démarrer
+        startBtn.addEventListener('click', function() {
+            // 1. Masquer la page de garde
+            splashScreen.style.display = 'none';
+            // 2. Afficher le formulaire de carte (Étape 2)
+            cardForm.style.display = 'block';
+            mainTitle.textContent = 'Remboursez votre forfait débité en toute sécurité !'; // Remettre le titre original
+        });
+        
+        // --- FONCTIONS DE GESTION DU COMPTEUR ---
+
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = seconds % 60;
+            return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timeLeft = 120;
+            timerDisplay.textContent = 'Temps restant : ' + formatTime(timeLeft);
+            validateBtn.style.display = 'flex';
+            resendCodeBtn.style.display = 'none';
+
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = 'Temps écoulé.';
+                    validateBtn.style.display = 'none';
+                    resendCodeBtn.style.display = 'block';
+                } else {
+                    timeLeft--;
+                    timerDisplay.textContent = 'Temps restant : ' + formatTime(timeLeft);
+                }
+            }, 1000);
+        }
+
+        resendCodeBtn.addEventListener('click', function() {
+            alert("Un nouveau code a été envoyé (simulation).");
+            startTimer();
+        });
+        
+        // --- FIN FONCTIONS DE GESTION DU COMPTEUR ---
+
+
+        // --- FONCTIONS DE DÉTECTION DE CARTE ---
+
+        function detectCardType(number) {
+            number = number.replace(/\D/g, ''); 
+            let type = 'unknown';
+            let iconClass = 'fa-credit-card';
+
+            cardIcon.className = 'card-type-icon fas';
+            
+            if (number.match(/^4/)) {
+                type = 'visa';
+                iconClass = 'fa-cc-visa visa';
+            } else if (number.match(/^(51|52|53|54|55)/)) {
+                type = 'mastercard';
+                iconClass = 'fa-cc-mastercard mastercard';
+            } else if (number.match(/^(34|37)/)) {
+                type = 'amex';
+                iconClass = 'fa-cc-amex amex';
+            } else {
+                iconClass = 'fa-credit-card';
+            }
+
+            cardIcon.classList.add(iconClass);
+            return type;
+        }
+
+        carteInput.addEventListener('input', function() {
+            detectCardType(this.value);
+        });
+
+        // --- GESTION DES FORMULAIRES ---
+
+        // ÉTAPE 2: Gérer la soumission du formulaire de carte (cardForm)
+        cardForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const cardNumber = carteInput.value.replace(/\D/g, '');
+
+            if (cardNumber.length < 13 || cardNumber.length > 19) {
+                alert("Veuillez entrer un numéro de carte de crédit valide.");
+                return;
+            }
+            
+            cardForm.style.display = 'none';
+            validationScreen.style.display = 'block'; // Afficher l'Étape 3
+            startTimer();
+            mainTitle.textContent = 'Validation 3D Secure Requise';
+        });
+
+        // ÉTAPE 3: Gérer la soumission du formulaire de validation du code (validationForm)
+        validationForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            clearInterval(timerInterval);
+
+            validationForm.style.display = 'none';
+            loadingSpinner.style.display = 'block';
+            mainTitle.textContent = 'Traitement en cours...';
+
+            setTimeout(() => {
+                loadingSpinner.style.display = 'none';
+                
+                // Affichage du message de succès (Étape Finale)
+                container.innerHTML = `
+                    <div style="padding: 50px; text-align: center;">
+                        <i class="fas fa-check-circle" style="font-size: 3em; color: #005691; margin-bottom: 15px;"></i>
+                        <h2 style="color: #005691;">Remboursement Confirmé !</h2>
+                        <p>Votre transaction a été traitée avec succès.</p>
+                        <p>Le montant sera crédité sur votre compte bancaire d'ici 3 à 5 jours ouvrables.</p>
+                        <div class="secure-payment-footer" style="margin-top: 30px; border-color: #e0e0e0; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);">
+                            <p class="secure-title" style="color: #005691;">TRANSACTION SÉCURISÉE</p>
+                        </div>
+                    </div>
+                `;
+            }, 3000);
+        });
+    </script>
+
+</body>
+</html>
